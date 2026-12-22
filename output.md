@@ -46,3 +46,32 @@ Opened `http://localhost:3000` in a browser and confirmed the OWASP Juice Shop s
 
 ![OWASP Juice Shop Homepage](docs/images/homepage.png)
 
+
+## 4. Branch Protection & Direct-Commit Analysis
+
+### 4.1 Is there anything wrong with committing directly to `master`?
+Yes, direct commits to the default branch bypass peer review, skip automated CI/CD tests, and bypass security checks(SAST, SCA, and secret scanning). This increases the risk of breaking production code, introducing vulnerabilities, leaking secrets into Git history, accidentally overwriting work via force pushes, and failing change-management expectations under frameworks such as SOC 2, etc.
+
+### 4.2 How would you prevent direct commits to `master`?
+Enforce **GitHub Repository Rulesets** , or **Branch Protection Rules** on `master`:
+Require a Pull Request before merging (typically 1–2 approving reviews, dismissing stale approvals on new commits, and `CODEOWNERS` sign-off on critical paths).
+Require passing CI and security status checks (tests, SAST, SCA, secret scanning) prior to merge.
+Restrict branch deletions and block force pushes.
+Apply rules to administrators as well (no routine bypasses) and optionally require signed commits.
+
+### 4.3 Repository Settings Changes Made
+Enabled an active **Branch Ruleset (`protect-master`)** targeting the default branch (`master`) with:
+Restrict deletions: **Enabled**
+Block force pushes: **Enabled**
+Require a pull request before merging: **Enabled**
+Bypass list: **Empty** (enforced for repository admins too)
+Required approvals: **`0` for this demo** *GitHub will block self-approval; in a team/production repo, this would typically be set to `1–2` alongside required CI/security status checks and/or `CODEOWNERS` reviews.*
+
+
+![GitHub Branch Protection Settings](docs/images/branch-protection.png)
+
+#### Verification: Direct Push Rejected
+After enabling the ruleset, attempting an empty test commit push directly to `master` was rejected by GitHub.
+
+![Rejected Direct Push to master](docs/images/direct-push-blocked.png)
+
